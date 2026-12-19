@@ -8,7 +8,7 @@ import "./header.css"
 
 
 const Header = () => {
-  const auth = localStorage.getItem('user');
+  const auth = localStorage.getItem('userdetails');
   const [searchtxt, setSearchtxt] = useState("");
   const [list, setList] = useState([]);
   const [isActive, setActive] = useState(false)

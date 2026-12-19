@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useContext, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from "react-router-dom"
 import "./Productpage.css"
 import supabase from '../../config/supabaseclient';
@@ -18,10 +18,9 @@ const ProductPage = () => {
     const navigate = useNavigate();
     const { id } = useParams();
     const cartc = useContext(cartContext);
-    const [screenshots, setscreenshots] = useState(0);
     const [viewer, setviewer] = useState("none")
     const [shot, setShot] = useState(0);
-    const [currentImg, setCurrentImg] = useState('');
+    const gameplayRef = useRef(null);
     let num = [0, 1, 2, 3, 4];
 
     useEffect(() => {
@@ -35,7 +34,6 @@ const ProductPage = () => {
             if (data) {
                 // console.log(data);
                 setgame(data);
-                setscreenshots(data.screenshots);
                 getCategory(data.cat_id);
             } else {
                 console.log(error);
@@ -81,6 +79,13 @@ const ProductPage = () => {
         setviewer("none");
     }
 
+    const scrollGameplay = (direction) => {
+        gameplayRef.current?.scrollBy({
+            left: direction * gameplayRef.current.clientWidth * 0.8,
+            behavior: "smooth",
+        });
+    }
+
     return (
         <div className='game-info'>
             <Notification msg={msg} />
@@ -102,16 +107,21 @@ const ProductPage = () => {
 
                 <div className="gameplay-s">
                     <h2>GamePlay</h2>
-                    <div className="gameplay">
-                        <img src={logo} alt="" />
-                        {
-                            num.map((e, i) => {
-                                return (<>
-                                    {/* <img onClick={() => { viewimage(i) }} src={`https://kftaoqxgwyzsujayhbca.supabase.co/storage/v1/object/public/gamespics/public/${game.name}/${i}.jpg`} onError={(e) => { console.log(e.target.remove()) }} /> */}
-                                    <img onClick={() => { viewimage(i) }} src={`https://kftaoqxgwyzsujayhbca.supabase.co/storage/v1/object/public/gamespics/public/${game.id}/${i}.jpg`} onError={(e) => { console.log(e.target.remove()) }} />
-                                </>)
-                            })
-                        }
+                    <div className="gameplay-carousel">
+                        <button className="gameplay-scroll gameplay-scroll-prev" type="button" aria-label="Scroll screenshots left" onClick={() => scrollGameplay(-1)}>
+                            &#10094;
+                        </button>
+                        <div className="gameplay" ref={gameplayRef}>
+                            <img src={logo} alt="" />
+                            {
+                                num.map((_, i) => (
+                                    <img key={i} onClick={() => { viewimage(i) }} src={`https://kftaoqxgwyzsujayhbca.supabase.co/storage/v1/object/public/gamespics/public/${game.id}/${i}.jpg`} onError={(event) => event.currentTarget.remove()} alt={`${game.name} screenshot ${i + 1}`} />
+                                ))
+                            }
+                        </div>
+                        <button className="gameplay-scroll gameplay-scroll-next" type="button" aria-label="Scroll screenshots right" onClick={() => scrollGameplay(1)}>
+                            &#10095;
+                        </button>
                     </div>
                 </div>
                 <ShotsViewer display={viewer} gamename={game.name} id={shot} close={closer} gameid={id} />

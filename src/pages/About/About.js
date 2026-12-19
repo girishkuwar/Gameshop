@@ -1,53 +1,86 @@
-import React, { useEffect, useState } from 'react'
-import Loader from '../../components/Loader'
+import React, { useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import "./about.css"
 import bg from "../../img/High_resolution_wallpaper_background_ID_77700342881.jpg"
-import img1 from "../../img/joy.png"
-import img2 from "../../img/re-banner.png"
-import { useNavigate } from 'react-router-dom'
-import Notification from '../../components/Notification'
+import developerArt from "../../img/re-banner.png"
+import controllerArt from "../../img/joy.png"
+
+const highlights = ["Curated PC games", "A store built for players", "Discover your next favorite", "Gaming, made simple"]
 
 const About = () => {
-  const [opacity, setopacity] = useState(0)
-  const [loader, setLoader] = useState(true)
-  const navigate = useNavigate();
-
-
-
   useEffect(() => {
-    setTimeout(() => {
-      setopacity(2);
-      window.scrollTo(0, 800);
-    }, 3000);
-    setTimeout(() => {
-      window.scrollTo(0, 1500);
-    }, 6000);
+    window.scrollTo({ top: 0, behavior: "smooth" })
   }, [])
 
-
-
   return (
-    <div className='about'>
-      <Notification msg={"Wait"}/>
-      <img className='backgimg' style={{ transition: "5s", opacity: opacity }} src={bg} alt="" />
-      {(loader) && <Loader />}
-      <div className="info forefront-element">
-        <img className='text-img' src={img1} alt="" />
-        <img className='text-img2' src={img2} alt="" />
-        <h1>GIRISH <span> KUWAR</span></h1>
-        <h1><span>M.sc.</span> Comp. Sci.</h1>
-      </div>
-      <section id='title'>
-        <div className="logo-r background-element">
-          <svg viewBox="175.7 78 490.6 436.9" fill='#61DBFB' xmlns="http://www.w3.org/2000/svg"><g><path d="m666.3 296.5c0-32.5-40.7-63.3-103.1-82.4 14.4-63.6 8-114.2-20.2-130.4-6.5-3.8-14.1-5.6-22.4-5.6v22.3c4.6 0 8.3.9 11.4 2.6 13.6 7.8 19.5 37.5 14.9 75.7-1.1 9.4-2.9 19.3-5.1 29.4-19.6-4.8-41-8.5-63.5-10.9-13.5-18.5-27.5-35.3-41.6-50 32.6-30.3 63.2-46.9 84-46.9v-22.3c-27.5 0-63.5 19.6-99.9 53.6-36.4-33.8-72.4-53.2-99.9-53.2v22.3c20.7 0 51.4 16.5 84 46.6-14 14.7-28 31.4-41.3 49.9-22.6 2.4-44 6.1-63.6 11-2.3-10-4-19.7-5.2-29-4.7-38.2 1.1-67.9 14.6-75.8 3-1.8 6.9-2.6 11.5-2.6v-22.3c-8.4 0-16 1.8-22.6 5.6-28.1 16.2-34.4 66.7-19.9 130.1-62.2 19.2-102.7 49.9-102.7 82.3 0 32.5 40.7 63.3 103.1 82.4-14.4 63.6-8 114.2 20.2 130.4 6.5 3.8 14.1 5.6 22.5 5.6 27.5 0 63.5-19.6 99.9-53.6 36.4 33.8 72.4 53.2 99.9 53.2 8.4 0 16-1.8 22.6-5.6 28.1-16.2 34.4-66.7 19.9-130.1 62-19.1 102.5-49.9 102.5-82.3zm-130.2-66.7c-3.7 12.9-8.3 26.2-13.5 39.5-4.1-8-8.4-16-13.1-24-4.6-8-9.5-15.8-14.4-23.4 14.2 2.1 27.9 4.7 41 7.9zm-45.8 106.5c-7.8 13.5-15.8 26.3-24.1 38.2-14.9 1.3-30 2-45.2 2-15.1 0-30.2-.7-45-1.9-8.3-11.9-16.4-24.6-24.2-38-7.6-13.1-14.5-26.4-20.8-39.8 6.2-13.4 13.2-26.8 20.7-39.9 7.8-13.5 15.8-26.3 24.1-38.2 14.9-1.3 30-2 45.2-2 15.1 0 30.2.7 45 1.9 8.3 11.9 16.4 24.6 24.2 38 7.6 13.1 14.5 26.4 20.8 39.8-6.3 13.4-13.2 26.8-20.7 39.9zm32.3-13c5.4 13.4 10 26.8 13.8 39.8-13.1 3.2-26.9 5.9-41.2 8 4.9-7.7 9.8-15.6 14.4-23.7 4.6-8 8.9-16.1 13-24.1zm-101.4 106.7c-9.3-9.6-18.6-20.3-27.8-32 9 .4 18.2.7 27.5.7 9.4 0 18.7-.2 27.8-.7-9 11.7-18.3 22.4-27.5 32zm-74.4-58.9c-14.2-2.1-27.9-4.7-41-7.9 3.7-12.9 8.3-26.2 13.5-39.5 4.1 8 8.4 16 13.1 24s9.5 15.8 14.4 23.4zm73.9-208.1c9.3 9.6 18.6 20.3 27.8 32-9-.4-18.2-.7-27.5-.7-9.4 0-18.7.2-27.8.7 9-11.7 18.3-22.4 27.5-32zm-74 58.9c-4.9 7.7-9.8 15.6-14.4 23.7-4.6 8-8.9 16-13 24-5.4-13.4-10-26.8-13.8-39.8 13.1-3.1 26.9-5.8 41.2-7.9zm-90.5 125.2c-35.4-15.1-58.3-34.9-58.3-50.6s22.9-35.6 58.3-50.6c8.6-3.7 18-7 27.7-10.1 5.7 19.6 13.2 40 22.5 60.9-9.2 20.8-16.6 41.1-22.2 60.6-9.9-3.1-19.3-6.5-28-10.2zm53.8 142.9c-13.6-7.8-19.5-37.5-14.9-75.7 1.1-9.4 2.9-19.3 5.1-29.4 19.6 4.8 41 8.5 63.5 10.9 13.5 18.5 27.5 35.3 41.6 50-32.6 30.3-63.2 46.9-84 46.9-4.5-.1-8.3-1-11.3-2.7zm237.2-76.2c4.7 38.2-1.1 67.9-14.6 75.8-3 1.8-6.9 2.6-11.5 2.6-20.7 0-51.4-16.5-84-46.6 14-14.7 28-31.4 41.3-49.9 22.6-2.4 44-6.1 63.6-11 2.3 10.1 4.1 19.8 5.2 29.1zm38.5-66.7c-8.6 3.7-18 7-27.7 10.1-5.7-19.6-13.2-40-22.5-60.9 9.2-20.8 16.6-41.1 22.2-60.6 9.9 3.1 19.3 6.5 28.1 10.2 35.4 15.1 58.3 34.9 58.3 50.6-.1 15.7-23 35.6-58.4 50.6z" />
-            <circle cx="420.9" cy="296.5" r="45.7" /></g></svg>
+    <main className="about-page">
+      <section className="about-hero" style={{ backgroundImage: `linear-gradient(90deg, rgba(7, 10, 18, .97) 0%, rgba(7, 10, 18, .84) 52%, rgba(7, 10, 18, .45) 100%), url(${bg})` }}>
+        <div className="about-hero-copy">
+          <span className="about-eyebrow"><span /> A little about us</span>
+          <h1>For the love<br />of <span>the game.</span></h1>
+          <p>GameShop is a place to find your next adventure. Browse a hand-picked collection of PC games and make your next play session count.</p>
+          <div className="about-actions">
+            <Link className="about-primary-link" to="/productlist">Explore games <span aria-hidden="true">↗</span></Link>
+            <a className="about-secondary-link" href="#our-story">Get to know us <span aria-hidden="true">↓</span></a>
+          </div>
+          <div className="about-maker">
+            <span className="about-maker-mark">GK</span>
+            <span><small>Created by</small><strong>Girish Kuwar</strong></span>
+            <span className="about-maker-divider" />
+            <span className="about-maker-degree">M.Sc. Computer Science</span>
+          </div>
         </div>
-        <i> <ul><li className='logo forefront-element'>
-          <i className="fa fa-gamepad"></i>
-          <h5>Game<span>Shop</span></h5>
-        </li></ul> </i>
+        <div className="about-hero-art" aria-hidden="true">
+          <div className="about-art-glow" />
+          <img className="about-developer-art" src={developerArt} alt="" />
+          <img className="about-controller-art" src={controllerArt} alt="" />
+          <span className="about-art-tag">PLAY YOUR WAY</span>
+        </div>
+        <a className="about-scroll-cue" href="#our-story"><span /> Scroll to explore</a>
       </section>
-    </div>
+
+      <div className="about-marquee" aria-label="Curated PC games, a store built for players, discover your next favorite">
+        <div className="about-marquee-track">
+          {[...highlights, ...highlights].map((item, index) => (
+            <span className="about-marquee-item" key={`${item}-${index}`} aria-hidden={index >= highlights.length}>
+              <span className="about-marquee-star">✳</span>{item}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <section className="about-story" id="our-story">
+        <div className="about-story-heading">
+          <span className="about-eyebrow"><span /> The GameShop story</span>
+          <h2>More than a store.<br /><span>Your next great session.</span></h2>
+        </div>
+        <div className="about-story-copy">
+          <p>We believe finding a great game should feel as exciting as playing one. GameShop brings a growing collection of PC titles together in one easy-to-explore place.</p>
+          <p>Whether you're looking for a new world to get lost in or a favorite to revisit, we're here to help you get straight to the good part: playing.</p>
+          <Link to="/productlist" className="about-text-link">Find your next game <span aria-hidden="true">→</span></Link>
+        </div>
+      </section>
+
+      <section className="about-values" aria-label="What GameShop is about">
+        <article className="about-value-card">
+          <span className="about-value-number">01</span><span className="about-value-icon" aria-hidden="true">⌕</span>
+          <h3>Discover</h3><p>Explore a growing selection of PC games and find something new to love.</p>
+        </article>
+        <article className="about-value-card">
+          <span className="about-value-number">02</span><span className="about-value-icon" aria-hidden="true">♡</span>
+          <h3>Choose</h3><p>Take your time, browse the details, and pick the experience that feels right.</p>
+        </article>
+        <article className="about-value-card">
+          <span className="about-value-number">03</span><span className="about-value-icon" aria-hidden="true">▷</span>
+          <h3>Play</h3><p>Get ready for your next adventure, one game at a time.</p>
+        </article>
+      </section>
+
+      <section className="about-bottom-cta">
+        <div><span className="about-eyebrow"><span /> Your next adventure awaits</span><h2>Ready to press play?</h2></div>
+        <Link className="about-primary-link" to="/productlist">Browse the collection <span aria-hidden="true">↗</span></Link>
+      </section>
+    </main>
   )
 }
 

@@ -21,10 +21,11 @@
 .loginform input {
     width: 50%;
     background: transparent;
-    height: 30px;
+    height: 50px;
     border: 1px solid red;
     color: aliceblue;
     padding: 5px 10px;
+    border-radius: 10px;
 }
 .loginform button {
     margin-top: 25px;

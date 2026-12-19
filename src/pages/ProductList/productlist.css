@@ -1,84 +1,210 @@
-.game-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 4fr));
-  gap: 15px;
-  padding: 10px 80px;
-  margin-top: 30px;
+.productlist-shell {
+  position: relative;
+  min-height: 100vh;
+  padding: 30px 20px 50px;
+  background:
+    radial-gradient(circle at top left, rgba(255, 87, 34, 0.18), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(24, 118, 255, 0.15), transparent 35%),
+    #0d1117;
 }
 
-/* temp */
+.toolbar {
+  position: sticky;
+  top: 18px;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  max-width: 1280px;
+  margin: 0 auto 30px;
+  padding: 12px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  background: rgba(10, 14, 22, 0.72);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
 
+.search-bar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: center;
+  z-index: 2;
+}
+
+.search-bar input {
+  height: 42px;
+  padding: 10px 16px;
+  outline: none;
+  width: min(240px, 55vw);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f5f7ff;
+  font-size: 0.95rem;
+  transition: 0.25s ease;
+}
+
+.search-bar input:focus {
+  border-color: rgba(80, 162, 255, 0.9);
+  box-shadow: 0 0 0 4px rgba(64, 126, 255, 0.18);
+}
+
+.search-bar input::placeholder {
+  color: rgba(255, 255, 255, 0.52);
+}
+
+.search-bar ul {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  width: min(320px, 78vw);
+  color: aliceblue;
+  text-align: left;
+  list-style: none;
+  background: rgba(9, 12, 18, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 8px 0;
+  margin: 0;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.search-bar ul li {
+  padding: 12px 14px;
+  margin: 0;
+  transition: 0.2s ease;
+}
+
+.search-bar ul li:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.search-bar .list-item {
+  display: block;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.category-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.category-bar select {
+  font-size: 0.88rem;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f5f7ff;
+  outline: none;
+  cursor: pointer;
+  min-width: 180px;
+}
+
+.category-bar select option {
+  background: #121821;
+  color: #f5f7ff;
+}
+
+.game-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 22px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 14px 10px 10px;
+}
 
 .cta {
-  background: #333;
-  box-shadow: 3px 3px 20px rgba(0, 0, 0, 0.2);
-  height: 300px;
-  overflow: hidden;
   position: relative;
-  max-width: 200px;
+  height: 330px;
+  width: 100%;
+  max-width: 260px;
+  justify-self: center;
+  overflow: hidden;
+  border-radius: 22px;
+  background: linear-gradient(180deg, rgba(17, 22, 31, 0.9), rgba(10, 14, 20, 0.8));
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.26);
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
 .cta:hover {
-  background-color: var(--dark-h);
-  box-shadow: rgba(168, 3, 3, 0.338) 0px 10px 50px;
+  transform: translateY(-6px) scale(1.01);
+  box-shadow: 0 25px 50px rgba(255, 94, 58, 0.23);
+  border-color: rgba(255, 131, 86, 0.48);
+}
+
+.cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(10, 14, 20, 0) 30%, rgba(10, 14, 20, 0.88) 100%);
+  z-index: 1;
 }
 
 .cta:hover img {
-  top: -3%;
-  width: 110%;
-  height: 110%;
-  filter: brightness(30%);
-}
-
-.cta:hover .text {
-  bottom: 0;
+  transform: scale(1.08);
+  filter: brightness(0.7) saturate(1.15);
 }
 
 .cta img {
-  bottom: 0;
-  filter: brightness(100%);
-  left: 0;
   position: absolute;
-  right: 0;
-  top: 0;
-  transition: 0.5s ease-in-out;
+  inset: 0;
   width: 100%;
   height: 100%;
+  object-fit: cover;
+  filter: brightness(0.9);
+  transition: transform 0.5s ease, filter 0.5s ease;
 }
 
 .cta .text {
-  bottom: -10%;
-  padding: 15px;
   position: absolute;
-  transition: 0.5s ease-in-out;
-  background-color: #0b0b0b9b;
-  border-top-left-radius: 25px;
-  border-top-right-radius: 25px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 18px 15px 16px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(7, 10, 15, 0.92));
+  transition: transform 0.35s ease, opacity 0.35s ease;
+}
 
+.cta:hover .text {
+  transform: translateY(-4px);
 }
 
 .cta .text h2 {
   color: #fff;
   display: inline-block;
-  font-weight: 300;
-  margin-bottom: 5px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0 0 8px;
   position: relative;
+  letter-spacing: 0.02em;
 }
 
 .cta .text p {
-  font-weight: 300;
-  color: azure;
-  font-size: .8rem;
+  font-weight: 400;
+  color: rgba(240, 244, 255, 0.84);
+  font-size: 0.78rem;
+  line-height: 1.45;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
+  margin: 0;
 }
 
-/* temp */
 .game-list .card {
-  max-width: 200px;
+  max-width: 230px;
   background-color: var(--dark);
   border-radius: 5px;
   padding: 5px 5px;
@@ -104,7 +230,6 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
-
 }
 
 .card img {
@@ -119,75 +244,63 @@ h1 {
   display: flex;
   justify-content: center;
   align-items: center;
-  margin: 10px 0;
+  margin: 26px 0 10px;
 }
 
 .paging button {
-  padding: 0px 10px 20px 10px;
-  height: 20px;
+  padding: 8px 14px;
+  min-width: 40px;
+  height: auto;
   background: transparent;
   color: aliceblue;
-  border: 2px solid aliceblue;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 10px;
+  transition: 0.2s ease;
+  cursor: pointer;
+}
+
+.paging button:hover {
+  border-color: rgba(255, 255, 255, 0.52);
 }
 
 .paging .active-page-btn {
-  background: aliceblue;
-  color: black;
+  background: linear-gradient(135deg, #f0f4ff, #b7d0ff);
+  color: #0b1220;
+  border-color: transparent;
+  box-shadow: 0 8px 20px rgba(180, 208, 255, 0.35);
 }
 
 a:visited {
   text-decoration: none;
 }
 
-.search-bar {
-  margin-top: 5px;
-  position: absolute;
-  text-align: center;
-  /* margin-left: 100px; */
-  left: 25px;
-  z-index: 2;
+@media screen and (max-width: 720px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 14px;
+  }
+
+  .category-bar {
+    justify-content: flex-start;
+  }
+
+  .category-bar select {
+    width: 100%;
+  }
+
+  .search-bar,
+  .search-bar input,
+  .search-bar ul {
+    width: 100%;
+  }
+
+  .game-list {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 18px;
+  }
+
+  .cta {
+    height: 290px;
+  }
 }
-
-.search-bar input {
-  height: 25px;
-  padding: 5px 10px;
-  outline: none;
-  width: 150px;
-  border-radius: 10px;
-}
-
-.search-bar ul {
-  color: aliceblue;
-  text-align: center;
-  list-style: none;
-  background-color: rgb(0, 0, 0);
-  padding: 0;
-  margin: 0;
-  gap: 0;
-}
-
-.search-bar ul li {
-  padding: 10px 10px;
-  text-align: center;
-  margin: 0;
-}
-
-.search-bar .list-item {
-  color: #ffffff;
-  text-decoration: none;
-}
-
-.category-bar {
-  margin-top: 5px;
-  position: absolute;
-  right: 25px;
-}
-
-.category-bar select {
-  font-size: .8rem;
-  padding: 2px 5px;
-}
-
-
-
-@media screen and (max-width: 720px) {}

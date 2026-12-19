@@ -5,9 +5,11 @@ import Footer from './Footer'
 
 const Layout = () => {
   return (
-    <div>
+    <div className="site-layout">
       <Header />
-      <Outlet />
+      <div className="site-layout-content">
+        <Outlet />
+      </div>
       <Footer />
     </div>
   )

@@ -16,7 +16,11 @@ html {
 }
 
 body {
-  background-color: rgb(36, 36, 36);
+  /* background-color: rgb(36, 36, 36); */
+  background:
+    radial-gradient(circle at top left, rgba(255, 87, 34, 0.18), transparent 30%),
+    radial-gradient(circle at bottom right, rgba(24, 118, 255, 0.15), transparent 35%),
+    #0d1117;
 }
 body::-webkit-scrollbar {
   display: none;
@@ -67,6 +71,8 @@ nav a:hover {
 }
 
 .active {
+  font-weight: 500;
+  background: rgba(218, 0, 0, 0.1);
   color: var(--primary-clr);
 }
 

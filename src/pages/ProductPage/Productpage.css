@@ -49,12 +49,17 @@
     font-size: larger;
     color: var(--dark);
 }
+.gameplay-carousel {
+    position: relative;
+}
 .gameplay {
     margin: 10px 0;
     width: 100%;
     display: flex;
     overflow-x: scroll;
     gap: 10px;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
 }
 .gameplay::-webkit-scrollbar {
     height: 5px;
@@ -64,7 +69,30 @@
     background-color: rgb(128, 0, 0);
 }
 .gameplay img {
+    flex: 0 0 400px;
     width: 400px;
+}
+.gameplay-scroll {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+    width: 38px;
+    height: 48px;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.72);
+    color: aliceblue;
+    cursor: pointer;
+}
+.gameplay-scroll:hover {
+    background: rgb(128, 0, 0);
+}
+.gameplay-scroll-prev {
+    left: 8px;
+}
+.gameplay-scroll-next {
+    right: 8px;
 }
 
 .gameplay-s h2 {
@@ -117,6 +145,10 @@
     }
     .row img {
         width: 100%;
+    }
+    .gameplay img {
+        flex-basis: min(80vw, 400px);
+        width: min(80vw, 400px);
     }
 
 }

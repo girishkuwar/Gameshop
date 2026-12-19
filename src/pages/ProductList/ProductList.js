@@ -9,7 +9,7 @@ import './productlist.css'
 
 const ProductList = () => {
   const [games, setgames] = useState([]);
-  const [query, setQuery] = useState("45");
+  const [query, setQuery] = useState("");
   const [category, setcategory] = useState("");
   const [catlist, setcatList] = useState([]);
   const [currentpage, setCurrentpage] = useState(1);
@@ -85,65 +85,62 @@ const ProductList = () => {
   const indexOflastgame = currentpage * recordsperpage;
   const indexOfFirstgame = indexOflastgame - recordsperpage;
   const currentGames = games.slice(indexOfFirstgame, indexOflastgame);
+  const searchResults = query.trim()
+    ? games.filter((game) => game.name?.toLowerCase().includes(query.trim().toLowerCase()))
+    : [];
 
 
   return (<>
     <Notification msg={msg} />
-    <div className="search-bar">
-      <input type="text" placeholder='search game' onChange={(e) => setQuery(e.target.value)} />
-      <ul className='list'>
-        {query.length > 0 &&
-          games.filter((g) => g.name.toLowerCase().includes(query) || g.name.toUpperCase().includes(query) || g.name.includes(query)).map((e, i) => {
-            return (<Link to={"/productpage/" + e.id} className='list-item'> <li>{e.name}</li></Link>)
-          })
-        }
-      </ul>
-    </div>
-    <div className="category-bar">
-      <select name="category" id="" onChange={(e) => getCategoryvisegame(e.target.value)}>
-        <option value="">all</option>
-        {
-          catlist.map((e) => {
-            return (<>
-              <option value={e.id}>{e.title}</option>
-            </>)
-          })
-        }
-      </select>
-    </div>
-    <div className='game-list'>
+    <div className="productlist-shell">
+      <div className="toolbar">
+        <div className="search-bar">
+          <input type="text" placeholder='search game' value={query} onChange={(e) => setQuery(e.target.value)} />
+          {searchResults.length > 0 && (
+            <ul className='list'>
+              {searchResults.map((game) => (
+                <li key={game.id}>
+                  <Link to={`/productpage/${game.id}`} className='list-item'>{game.name}</Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
 
-      {/* {
-        currentGames.map((e, i) => {
-          return (<div className='card' key={i}><Link to={"/productpage/" + e.id}>
-            <h1>{e.name}</h1>
-            <img src={e.imgurl} alt='' />
-            <p>{e.desc}</p>
-          </Link>
-          </div>)
-        })
-      } */}
-      {
-        currentGames.map((e, i) => {
-          return (<div class="cta" key={i}><Link to={"/productpage/" + e.id}>
-            <img src={e.imgurl} alt="" />
-            <div class="text">
-              <h2>{e.name}</h2>
-              <p>{e.desc}</p>
-            </div>
-            </Link>
-          </div>)
-        })
-      }
-      {(games.length < 1) && <Loader />}
-
-    </div>
-    {
-      (games.length > 1) && <div className='paging'>
-        <Pagination totalPosts={games.length} postPerpage={recordsperpage} setCurrentPage={setCurrentpage} currentpage={currentpage} />
+        <div className="category-bar">
+          <select name="category" id="" onChange={(e) => getCategoryvisegame(e.target.value)}>
+            <option value="">all</option>
+            {
+              catlist.map((e) => {
+                return (<option key={e.id} value={e.id}>{e.title}</option>)
+              })
+            }
+          </select>
+        </div>
       </div>
-    }
 
+      <div className='game-list'>
+        {
+          currentGames.map((e, i) => {
+            return (<div className="cta" key={e.id || i}><Link to={"/productpage/" + e.id}>
+              <img src={e.imgurl} alt={e.name} />
+              <div className="text">
+                <h2>{e.name}</h2>
+                <p>{e.desc}</p>
+              </div>
+              </Link>
+            </div>)
+          })
+        }
+        {(games.length < 1) && <Loader />}
+      </div>
+
+      {
+        (games.length > 1) && <div className='paging'>
+          <Pagination totalPosts={games.length} postPerpage={recordsperpage} setCurrentPage={setCurrentpage} currentpage={currentpage} />
+        </div>
+      }
+    </div>
   </>
   )
 }
