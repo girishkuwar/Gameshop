@@ -26,6 +26,7 @@
 }
 .row p {
     color: gray;
+    font-size: 1.4rem;
 }
 .row .window-logo {
     width: 25px;

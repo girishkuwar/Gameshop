@@ -87,6 +87,7 @@ nav button {
   background: transparent;
   color: aliceblue;
   text-decoration: none;
+  border-radius: 10px;
 }
 
 nav button:hover {
