@@ -34,15 +34,20 @@ const Category = () => {
                 <img src={img} alt="" />
                 <h1>{title}</h1>
             </div>
-            <div className="cat-list">
+            <div className="game-list cat-game-list">
                 {
-                    games.map((e, i) => {
-                        return (<div className='card' key={i}><Link to={"/productpage/" + e.id}>
-                            <h1>{e.name}</h1>
-                            <img src={e.imgurl} alt='' />
-                            <p>{e.desc}</p>
-                        </Link>
-                        </div>)
+                    games.map((e) => {
+                        return (
+                            <div className="cta" key={e.id}>
+                                <Link to={`/productpage/${e.id}`}>
+                                    <img src={e.imgurl} alt={e.name} />
+                                    <div className="text">
+                                        <h2>{e.name}</h2>
+                                        <p>{e.desc}</p>
+                                    </div>
+                                </Link>
+                            </div>
+                        )
                     })
                 }
             </div>
