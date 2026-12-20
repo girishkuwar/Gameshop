@@ -42,7 +42,9 @@ const Signup = () => {
             signup(data.user.id);
         }
         if (error) {
-            alert("Error");
+            console.log("Signup Error:", error.message);
+            console.log("Full Error:", error);
+            return;
         }
     }
 
