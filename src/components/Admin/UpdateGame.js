@@ -1,150 +1,93 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import supabase from '../../config/supabaseclient';
-import { v4 as uuidv4 } from 'uuid';
 
 const UpdateGame = () => {
-  const [name, setName] = useState("");
-  const [imgpath, setimgpath] = useState(null);
-  const [desc, setDesc] = useState("");
+  const [name, setName] = useState('');
+  const [desc, setDesc] = useState('');
+  const [price, setPrice] = useState('');
+  const [link, setLink] = useState('');
+  const [imageUrl, setImageUrl] = useState('');
   const [img, setImg] = useState(null);
-  const [price, setPrice] = useState("");
-  const [Quantity, setQuantity] = useState("");
-  const [category, setCategory] = useState("")
-
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
   const navigate = useNavigate();
   const { id } = useParams();
 
   useEffect(() => {
     const getGame = async () => {
-      const { data, error } = await supabase
-        .from("games")
-        .select()
-        .eq('id', id)
-        .single()
-
-      if (data) {
-        // console.log(data);
-        setName(data.name);
-        setDesc(data.desc);
-        setPrice(data.price);
-        setQuantity(data.Quantity);
-        setimgpath(data.imgurl);
-        setCategory(data.category);
-      } else {
-        console.log(error);
-        navigate("/");
+      const { data, error: fetchError } = await supabase.from('games').select('*').eq('id', id).single();
+      if (fetchError || !data) {
+        setError('This game could not be found.');
+        return;
       }
-    }
+      setName(data.name || '');
+      setDesc(data.desc || '');
+      setPrice(data.price ?? '');
+      setLink(data.link || '');
+      setImageUrl(data.imgurl || '');
+    };
     getGame();
-  }, [id, navigate])
+  }, [id]);
 
-  const handleImg = (e) => {
-    setImg(e.target.files[0]);
-  }
-
-  const updateDetails = async (newcoverpath) => {
-    console.log("Update Details with " + newcoverpath);
-    const { data, error } = await supabase
-      .from("games")
-      .update({ name, desc, price, imgurl: newcoverpath, category })
-      .eq('id', id)
-
-    if (data) {
-      console.log(data);
-    } else {
-      console.log(error);
+  const updateDetails = async (event) => {
+    event.preventDefault();
+    setError('');
+    if (!name.trim() || !desc.trim()) {
+      setError('Name and description are required.');
+      return;
     }
-    alert("game updated");
-    navigate("/admin/gamelist")
-  }
-
-  const deleteCover = async () => {
-    let localpath = imgpath.slice(76);
-    console.log(localpath);
-    const { error } = await supabase
-      .storage
-      .from('gamepics')
-      .remove([localpath])
-
-    if (error) {
-      console.log(error);
-    } else {
-      console.log("Old Cover Deletes")
-    }
-  }
-
-
-  const uploadData = async () => {
-    const { data, error } = await supabase
-      .storage
-      .from('gamespics')
-      .upload("public/" + uuidv4(), img)
-    if (data) {
-      console.log(data.path);
-      setimgpath("https://tfnokgublfaoehupzhtc.supabase.co/storage/v1/object/public/gamespics/" + data.path);
-      let newcoverpath = "https://tfnokgublfaoehupzhtc.supabase.co/storage/v1/object/public/gamespics/" + data.path;
-      console.log("Cover Updated")
-      updateDetails(newcoverpath);
-    } else {
-      console.log(error);
-    }
-  }
-
-  const replaceCover = async () => {
-    const { data, error } = await supabase
-      .storage
-      .from('gamespics')
-      .update("public/" + id + "/cover.jpg", img, {
-        cacheControl: '3600',
-        upsert: true
-      })
-    if (data) {
-      console.log(data.path);
-      setimgpath("https://tfnokgublfaoehupzhtc.supabase.co/storage/v1/object/public/gamespics/" + data.path);
-      let newcoverpath = "https://tfnokgublfaoehupzhtc.supabase.co/storage/v1/object/public/gamespics/" + data.path;
-      console.log("Cover Updated")
-      updateDetails(newcoverpath);
-    } else {
-      console.log(error);
+    const numericPrice = Number(price);
+    if (!Number.isFinite(numericPrice) || numericPrice < 0) {
+      setError('Enter a valid price.');
+      return;
     }
 
-  }
+    setSaving(true);
+    let newImageUrl = imageUrl;
 
-
-  const uploadDatatest = async () => {
-    if (!img) {
-      console.log("No new Cover");
-      updateDetails();
-    } else {
-      console.log("Changing Cover");
-      replaceCover();
+    if (img) {
+      const filePath = `public/${id}/cover.jpg`;
+      const { error: uploadError } = await supabase.storage.from('gamespics').upload(filePath, img, { upsert: true });
+      if (uploadError) {
+        setSaving(false);
+        setError(uploadError.message);
+        return;
+      }
+      newImageUrl = supabase.storage.from('gamespics').getPublicUrl(filePath).data.publicUrl;
     }
-  }
 
+    const { error: updateError } = await supabase
+      .from('games')
+      .update({ name: name.trim(), desc: desc.trim(), price: numericPrice, link: link.trim(), imgurl: newImageUrl })
+      .eq('id', id);
 
+    setSaving(false);
+    if (updateError) {
+      setError(updateError.message);
+      return;
+    }
+    navigate('/admin/gamelist');
+  };
 
   return (
-    <div>
-      <div className='addgame'>
-        <h5>Game Cover</h5>
-        <img src={imgpath} style={{ width: "100px" }} alt="" /><br />
-        <input className='file' type="file" src="" alt="" onChange={handleImg} />
-        <h5>Name</h5>
-        <input type="text" placeholder='name' onChange={(e) => setName(e.target.value)} value={name} />
-        <h5>Description</h5>
-        <textarea name="" id="" cols="30" rows="10" onChange={(e) => setDesc(e.target.value)} value={desc}></textarea>
-        <h5>Price</h5>
-        <input type="number" onChange={(e) => setPrice(e.target.value)} value={price} />
-        {/* <h5>Category</h5>
-        <input type="text" name="" id="" onChange={(e) => setCategory(e.target.value)} value={category} />
-        <h5>Quantity</h5>
-        <input type="number" name="" id="" onChange={(e) => setQuantity(e.target.value)} value={Quantity} /> */}
-        <br/>
-        <button onClick={uploadDatatest}>Submit</button>
-      </div>
+    <div className="admin-page">
+      <div className="admin-page-header"><div><h1>Edit game</h1><p>Update listing details and cover image.</p></div></div>
+      <form className="admin-form admin-panel" onSubmit={updateDetails}>
+        {error && <div className="admin-alert admin-form-field full" role="alert">{error}</div>}
+        <div className="admin-form-field full">
+          <label>Cover</label>
+          {imageUrl && <img className="admin-form-preview" src={imageUrl} alt="Current cover" />}
+          <input type="file" accept="image/*" onChange={(event) => setImg(event.target.files?.[0] || null)} />
+        </div>
+        <div className="admin-form-field full"><label htmlFor="edit-name">Game name</label><input id="edit-name" value={name} onChange={(event) => setName(event.target.value)} /></div>
+        <div className="admin-form-field full"><label htmlFor="edit-desc">Description</label><textarea id="edit-desc" value={desc} onChange={(event) => setDesc(event.target.value)} /></div>
+        <div className="admin-form-field"><label htmlFor="edit-price">Price (Rs.)</label><input id="edit-price" type="number" min="0" step="0.01" value={price} onChange={(event) => setPrice(event.target.value)} /></div>
+        <div className="admin-form-field"><label htmlFor="edit-link">Download / purchase link</label><input id="edit-link" value={link} onChange={(event) => setLink(event.target.value)} /></div>
+        <div className="admin-form-actions"><button className="admin-secondary-button" type="button" onClick={() => navigate('/admin/gamelist')}>Cancel</button><button className="admin-primary-button" type="submit" disabled={saving}>{saving ? 'Saving…' : 'Save changes'}</button></div>
+      </form>
     </div>
-  )
-}
+  );
+};
 
-export default UpdateGame
+export default UpdateGame;

@@ -1,60 +1,64 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react';
 import supabase from '../../config/supabaseclient';
 import { Link } from 'react-router-dom';
 
 const GameList = () => {
-  const [games, setgames] = useState([]);
+  const [games, setGames] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
 
-  useEffect(() => {
-    fetchgames();
-  }, [])
+  const fetchGames = async () => {
+    setLoading(true);
+    const { data, error } = await supabase.from('games').select('*').order('id', { ascending: false });
+    setGames(error ? [] : (data || []));
+    setLoading(false);
+  };
 
-  const fetchgames = async () => {
-    const { data, error } = await supabase
-      .from("games")
-      .select()
+  useEffect(() => { fetchGames(); }, []);
 
+  const deleteGame = async (game) => {
+    if (!window.confirm(`Delete “${game.name}”? This cannot be undone.`)) return;
+    const { error } = await supabase.from('games').delete().eq('id', game.id);
     if (error) {
-      console.log(error)
+      window.alert(error.message);
+      return;
     }
-    if (data) {
-      // console.log(data);
-      setgames(data);
-    }
-  }
+    setGames((current) => current.filter((item) => item.id !== game.id));
+  };
 
-  const deleteGame = async (id) => {
-    if (window.confirm("Are You sure You want to delete product")) {
-      const { error } = await supabase
-        .from("games")
-        .delete()
-        .eq('id', id)
-      if (error) {
-        // console.log(error)
-      } else {
-        alert("Deleted");
-        fetchgames();
-      }
-    } else {
-
-    }
-  }
+  const filteredGames = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return term ? games.filter((game) => (game.name || '').toLowerCase().includes(term)) : games;
+  }, [games, search]);
 
   return (
-    <div className='list'>
-      {
-        games.map((g) => {
-          return (<div className='item'>
-            <img src={g.imgurl} alt="" />
-            <h5>{g.name}</h5>
-            <h5>Rs. {g.price}</h5>
-            <button><Link to={"updategame/" + g.id}>Update</Link></button>
-            <button onClick={() => deleteGame(g.id)}>Delete</button>
-          </div>)
-        })
-      }
+    <div className="admin-page">
+      <div className="admin-page-header">
+        <div><h1>Games</h1><p>{games.length} products in your catalog.</p></div>
+        <Link className="admin-primary-button" to="/admin/addgame" style={{ display: 'grid', placeItems: 'center', textDecoration: 'none' }}>+ Add game</Link>
+      </div>
+      <div className="admin-form-field" style={{ maxWidth: 360, marginBottom: 16 }}>
+        <input type="search" placeholder="Search games…" value={search} onChange={(event) => setSearch(event.target.value)} />
+      </div>
+      {loading ? <div className="admin-loading">Loading games…</div> : filteredGames.length ? (
+        <div className="admin-games-grid">
+          {filteredGames.map((game) => (
+            <article className="admin-game-card" key={game.id}>
+              <img className="admin-game-cover" src={game.imgurl || 'https://via.placeholder.com/400x300?text=No+Cover'} alt={game.name || 'Game cover'} />
+              <div className="admin-game-card-body">
+                <h3>{game.name}</h3>
+                <p>Rs. {Number(game.price || 0).toLocaleString()}</p>
+                <div className="admin-card-actions">
+                  <Link to={`/admin/gamelist/updategame/${game.id}`}>Edit</Link>
+                  <button className="danger" type="button" onClick={() => deleteGame(game)}>Delete</button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : <div className="admin-empty admin-panel">No games found.</div>}
     </div>
-  )
-}
+  );
+};
 
-export default GameList
+export default GameList;

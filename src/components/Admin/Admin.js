@@ -1,82 +1,143 @@
-import React, { useState } from 'react'
-import "./admin.css"
-import { Link, Outlet, NavLink, useNavigate } from 'react-router-dom'
+import React, { useEffect, useState } from 'react';
+import './admin.css';
+import { Link, Outlet, NavLink, useNavigate } from 'react-router-dom';
 import supabase from '../../config/supabaseclient';
 
 const Admin = () => {
-  const [user, setUser] = useState(0);
+  const [authenticated, setAuthenticated] = useState(false);
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState("");
+  const [password, setPassword] = useState('');
+  const [loginError, setLoginError] = useState('');
+  const [loggingIn, setLoggingIn] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
-  let count = 0;
-  const goHome = () => {
-    count++;
-    if (count > 10) {
-      navigate("/");
+
+  useEffect(() => {
+    setAuthenticated(Boolean(localStorage.getItem('Admin')));
+  }, []);
+
+  const login = async (event) => {
+    event.preventDefault();
+    setLoginError('');
+
+    if (!email.trim() || !password) {
+      setLoginError('Enter your email and password.');
+      return;
     }
-  }
-  const login = async () => {
+
+    setLoggingIn(true);
     const { data, error } = await supabase
-      .from("admin")
-      .select()
-      .eq('email', email).eq('password', password)
-      .single()
+      .from('admin')
+      .select('username,email')
+      .eq('email', email.trim().toLowerCase())
+      .eq('password', password)
+      .maybeSingle();
 
-    if (data) {
-      console.log("done")
-      setUser(1);
-    } else {
-      console.log(error);
-      alert("Plzz Enter Admin Details")
+    setLoggingIn(false);
+    if (error || !data) {
+      setLoginError('The admin details are incorrect.');
+      return;
     }
-    if (data.email === email) {
-      localStorage.setItem("Admin", data.username);
-    }
+
+    localStorage.setItem('Admin', data.username || data.email);
+    setAuthenticated(true);
+  };
+
+  const logout = () => {
+    localStorage.removeItem('Admin');
+    setAuthenticated(false);
+    navigate('/admin');
+  };
+
+  if (!authenticated) {
+    return (
+      <main className="admin-login-page">
+        <form className="admin-login-card" onSubmit={login}>
+          <div className="admin-login-brand">Game<span>Shop</span></div>
+          <p className="admin-login-kicker">Administration</p>
+          <h1>Welcome back</h1>
+          <p className="admin-login-subtitle">Sign in to manage the store.</p>
+          {loginError && <div className="admin-alert" role="alert">{loginError}</div>}
+          <label htmlFor="admin-email">Email address</label>
+          <input
+            id="admin-email"
+            type="email"
+            autoComplete="email"
+            placeholder="admin@example.com"
+            onChange={(event) => setEmail(event.target.value)}
+            value={email}
+          />
+          <label htmlFor="admin-password">Password</label>
+          <input
+            id="admin-password"
+            type="password"
+            autoComplete="current-password"
+            placeholder="Enter your password"
+            onChange={(event) => setPassword(event.target.value)}
+            value={password}
+          />
+          <button className="admin-primary-button" type="submit" disabled={loggingIn}>
+            {loggingIn ? 'Signing in...' : 'Sign in'}
+          </button>
+          <Link className="admin-back-link" to="/">← Back to store</Link>
+        </form>
+      </main>
+    );
   }
 
-  const cheackAdmin = () => {
-    const auth = localStorage.getItem('Admin');
-    if (auth)  {
-      setUser(1);
-    } else {
-      alert("Unknown Device");
-    }
+  const navItems = [
+    ['dashboard', 'fa-solid fa-chart-line', 'Dashboard'],
+    ['addgame', 'fa-solid fa-plus', 'Add game'],
+    ['gamelist', 'fa-solid fa-gamepad', 'Games'],
+    ['orders', 'fa-solid fa-box', 'Orders'],
+    ['users', 'fa-solid fa-users', 'Customers'],
+    ['bills', 'fa-solid fa-receipt', 'Payments'],
+    ['contacted', 'fa-solid fa-envelope', 'Queries'],
+  ];
 
-
-  }
   return (
-    <div className='heading'>
-      {(user === 1) ? <>  <h1 onClick={goHome} >Game<span><Link to={"/admin"} >Shop</Link> </span></h1>
-        <ul>
-          <li><a href="/"><NavLink to={"addgame"}>Add Game</NavLink></a></li>
-          <li><a href="/"><NavLink to={"gamelist"}>Gamelist</NavLink></a></li>
-          <li><a href="/"><NavLink to={"orders"}>Orders</NavLink></a></li>
-          <li><a href="/"><NavLink to={"users"}>Customers</NavLink></a></li>
-          <li><a href="/"><NavLink to={"bills"}>Bills</NavLink></a></li>
-          <li><a href="/"><NavLink to={"contacted"}>Customer quries</NavLink></a></li>
-          {/* <li><a href="/"><NavLink to={"/"}>Home</NavLink></a></li> */}
-        </ul>
-        <Outlet />
-
-      </> : <>
-
-        <div className='login'>
-          <div className='loginform'>
-            <h1>Admin</h1>
-            <h5>Email Id</h5>
-            <input type="text" placeholder='Enter Email' onChange={(e) => setEmail(e.target.value)} value={email} />
-            <h5>Password</h5>
-            <input type="password" placeholder='Enter Password' onChange={(e) => setPassword(e.target.value)} value={password} />
-            <button onClick={login}>Log In</button>
-            <button onClick={cheackAdmin}>Allready Logged</button>
-          </div>
+    <div className="admin-shell">
+      <aside className={`admin-sidebar ${menuOpen ? 'is-open' : ''}`}>
+        <div className="admin-brand">
+          <Link to="/admin">Game<span>Shop</span></Link>
+          <button className="admin-menu-close" type="button" onClick={() => setMenuOpen(false)} aria-label="Close menu">×</button>
         </div>
+        <nav className="admin-nav" aria-label="Admin navigation">
+          {navItems.map(([path, icon, label]) => (
+            <NavLink key={path} to={path} onClick={() => setMenuOpen(false)}>
+              <i className={icon} aria-hidden="true"></i>
+              <span>{label}</span>
+            </NavLink>
+          ))}
+        </nav>
+        <button className="admin-logout" type="button" onClick={logout}>
+          <i className="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+          <span>Log out</span>
+        </button>
+      </aside>
 
+      {menuOpen && <button className="admin-sidebar-overlay" type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} />}
 
-
-      </>}
+      <section className="admin-main">
+        <header className="admin-topbar">
+          <button className="admin-menu-button" type="button" onClick={() => setMenuOpen(true)} aria-label="Open menu">
+            <i className="fa-solid fa-bars"></i>
+          </button>
+          <Link className="admin-view-store" to="/">View store <i className="fa-solid fa-arrow-up-right-from-square"></i></Link>
+          <div className="admin-profile">
+            <div className="admin-avatar">A</div>
+            <div>
+              <strong>{localStorage.getItem('Admin')}</strong>
+              <span>Administrator</span>
+            </div>
+          </div>
+        </header>
+        <main className="admin-content">
+          <Outlet />
+        </main>
+      </section>
     </div>
-  )
-}
+  );
+};
 
-export default Admin
+export default Admin;

@@ -18,8 +18,8 @@
 }
 
 .center-container .imgcontainer {
-    min-width: 90%;
-    min-height: 90%;
+    max-width: 90%;
+    max-height: 90%;
     display: flex;
     align-items: center;
     position: relative;
@@ -35,48 +35,117 @@
 }
 
 .imgviewer img {
+    max-width: 100%;
+    max-height: 100%;
+    height: auto;
+    object-fit: contain;
+}
+
+.shots-btn {
+    position: absolute;
+    top: 10px;
     width: 100%;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 20px;
 }
 
 .shots-btn button {
-    padding: 5px 10px;
+    padding: 10px 20px;
     background: rgba(0, 0, 0, 0.527);
     border: none;
     color: whitesmoke;
+    cursor: pointer;
+    transition: background 0.3s;
 }
 
-
-.shots-btn button:last-child {
-    position: absolute;
-    right: 0;
-}
-
-.shots-btn button:first-child {
-    position: absolute;
-    left: 0;
+.shots-btn button:hover {
+    background: rgba(0, 0, 0, 0.727);
 }
 
 .close-btn {
     position: fixed;
-    bottom: 0;
-    left: 0;
-    padding: 5px 10px;
-    margin: 30px;
+    top: 20px;
+    left: 20px;
+    padding: 10px 20px;
     background: transparent;
     color: aliceblue;
     border: 2px solid aliceblue;
     z-index: 16;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.close-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
 }
 
 .fullview .reload {
     position: fixed;
-    bottom: 0;
+    top: 20px;
+    right: 20px;
     font-size: .9rem;
-    right: 0;
-    padding: 5px 10px;
-    margin: 30px;
+    padding: 10px 20px;
     background: transparent;
     color: aliceblue;
     border: 2px solid aliceblue;
     z-index: 16;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.fullview .reload:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.screenshot-counter {
+    position: fixed;
+    top: 20px;
+    right: 100px;
+    font-size: 1rem;
+    padding: 10px 20px;
+    background: rgba(0, 0, 0, 0.527);
+    color: whitesmoke;
+    border-radius: 5px;
+    z-index: 16;
+}
+
+.disabled {
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+@media (min-width: 1200px) {
+    .fullview {
+        /* Set a definite size for the fullscreen viewer */
+        width: 1200px;
+        height: 800px;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .center-container .imgcontainer {
+        /* Ensure the image container also has a definite size */
+        width: 1200px;
+        height: 800px;
+    }
+}
+
+/* New styles for screenshot loading state */
+.imgviewer {
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.imgviewer::after {
+    content: 'Loading...';
+    color: white;
+    font-size: 1.5rem;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
 }

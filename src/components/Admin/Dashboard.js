@@ -1,118 +1,74 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react';
 import supabase from '../../config/supabaseclient';
-import { NavLink } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 const Dashboard = () => {
-    const [totalCustomers, setTotalCustomers] = useState(0);
-    const [totalProducts, setTotalProducts] = useState(0);
-    const [totalorders, setTotalorders] = useState(0);
-    const [totaldelevered, setTotaldelevered] = useState(0);
-    const [c_quries, setC_quries] = useState(0);
-    const [payments, setPayments] = useState([]);
-    const [total, setTotal] = useState(0);
-
-
-    const sumArray = (array) => {
-        let sum = 0;
-        array.forEach(item => {
-            sum += item.total;
-        });
-        return sum;
-    }
-
-    const getCustomersCount = async () => {
-        const { error, data, count } = await supabase
-            .from('users')
-            .select('*', { count: 'exact' })
-        setTotalCustomers(count);
-    }
-
-
-    const getProductsCount = async () => {
-        const { error, data, count } = await supabase
-            .from('games')
-            .select('*', { count: 'exact' })
-        setTotalProducts(count);
-    }
-
-    const getQuriesCount = async () => {
-        const { error, data, count } = await supabase
-            .from('contactus')
-            .select('*', { count: 'exact' })
-        setC_quries(count);
-    }
-
-    const getOrdesCount = async () => {
-        const { error, data, count } = await supabase
-            .from('orders')
-            .select('*', { count: 'exact' })
-        setTotalorders(count);
-    }
-
-    const fetchpayments = async () => {
-        const { data, error } = await supabase
-            .from("payment")
-            .select()
-
-        if (error) {
-            console.log(error)
-        }
-        if (data) {
-            // console.log(data);
-            setPayments(data);
-            setTotal(sumArray(data));
-        }
-    }
-
-    const getDeleveredorders = async () => {
-        // const coll = collection(db, "orders");
-        // const q = query(coll, where("status", "==", "Delevered"));
-        // const snapshot = await getCountFromServer(q);
-        // setTotaldelevered(snapshot.data().count)
-    }
+    const [stats, setStats] = useState({ customers: 0, products: 0, orders: 0, queries: 0, earnings: 0 });
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        getCustomersCount();
-        getProductsCount();
-        getOrdesCount();
-        getQuriesCount();
-        fetchpayments();
-    }, [])
+        let active = true;
 
+        const loadDashboard = async () => {
+            setLoading(true);
+            const [customers, products, orders, queries, payments] = await Promise.all([
+                supabase.from('users').select('*', { count: 'exact', head: true }),
+                supabase.from('games').select('*', { count: 'exact', head: true }),
+                supabase.from('orders').select('*', { count: 'exact', head: true }),
+                supabase.from('contactus').select('*', { count: 'exact', head: true }),
+                supabase.from('payment').select('total'),
+            ]);
 
+            if (!active) return;
+            const earnings = (payments.data || []).reduce((sum, payment) => sum + (Number(payment.total) || 0), 0);
+            setStats({
+                customers: customers.count || 0,
+                products: products.count || 0,
+                orders: orders.count || 0,
+                queries: queries.count || 0,
+                earnings,
+            });
+            setLoading(false);
+        };
+
+        loadDashboard();
+        return () => { active = false; };
+    }, []);
+
+    const cards = [
+        { to: '/admin/bills', icon: 'fa-solid fa-receipt', label: 'Total earnings', value: `Rs. ${stats.earnings.toLocaleString()}` },
+        { to: '/admin/users', icon: 'fa-solid fa-users', label: 'Customers', value: stats.customers },
+        { to: '/admin/gamelist', icon: 'fa-solid fa-gamepad', label: 'Products', value: stats.products },
+        { to: '/admin/orders', icon: 'fa-solid fa-box', label: 'Orders', value: stats.orders },
+    ];
 
     return (
-        <div>
-            <div className="dashboard-menu">
-                <div className="d-card">
-                    <NavLink to={"bills"}>  <i class="fa fa-money glow"></i> </NavLink>
-                    <h3>Total Earning  : Rs. {total}</h3>
-                </div>
-                <div className="d-card">
-                    <NavLink to={"users"}>   <i class="fa fa-users glow"></i> </NavLink>
-                    <h3>Customers : {totalCustomers}</h3>
-                </div>
-                <div className="d-card">
-                    <NavLink to={"gamelist"}> <i class="fa fa-archive glow"></i> </NavLink>
-                    <h3>Products : {totalProducts}</h3>
+        <div className="admin-page">
+            <div className="admin-page-header">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Store overview and key activity.</p>
                 </div>
             </div>
-            <div className="dashboard-menu">
-                <div className="d-card">
-                    <NavLink to={"orders"}> <i class="fa fa-truck glow"></i> </NavLink>
-                    <h3>Sold  : {totalorders}</h3>
+            {loading ? <div className="admin-loading">Loading dashboard…</div> : (
+                <div className="dashboard-grid">
+                    {cards.map((card) => (
+                        <Link className="admin-stat-card" key={card.label} to={card.to}>
+                            <div className="admin-stat-icon"><i className={card.icon} aria-hidden="true"></i></div>
+                            <div>
+                                <span>{card.label}</span>
+                                <strong>{card.value}</strong>
+                            </div>
+                        </Link>
+                    ))}
+                    <Link className="admin-stat-card" to="/admin/contacted">
+                        <div className="admin-stat-icon"><i className="fa-solid fa-envelope" aria-hidden="true"></i></div>
+                        <div><span>Customer queries</span><strong>{stats.queries}</strong></div>
+                    </Link>
                 </div>
-                <div className="d-card">
-                    <NavLink to={"contacted"}> <i class="fa fa-address-card glow"></i> </NavLink>
-                    <h3>Customer Queris  : {c_quries}</h3>
-                </div>
-                {/* <div className="d-card">
-                    <i class="fa fa-shopping-cart glow"></i>
-                    <h3>Orders : {totalorders}</h3>
-                </div> */}
-            </div>
+            )}
         </div>
-    )
-}
+    );
+};
 
-export default Dashboard
+export default Dashboard;

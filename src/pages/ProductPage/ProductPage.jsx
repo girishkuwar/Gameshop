@@ -4,7 +4,6 @@ import "./Productpage.css"
 import supabase from '../../config/supabaseclient';
 import cartContext from '../../context/CartContext';
 import Loader from '../../components/Loader';
-import logo from "../../img/gameshop.png"
 import windowlogo from "../../img/windows-platform-logo-svg.svg"
 import Notification from '../../components/Notification';
 import ShotsViewer from '../ScreenshotView/ShotsViewer';
@@ -20,8 +19,8 @@ const ProductPage = () => {
     const cartc = useContext(cartContext);
     const [viewer, setviewer] = useState("none")
     const [shot, setShot] = useState(0);
+    const [screenshots, setScreenshots] = useState([]);
     const gameplayRef = useRef(null);
-    let num = [0, 1, 2, 3, 4];
 
     useEffect(() => {
         const getGame = async () => {
@@ -32,9 +31,9 @@ const ProductPage = () => {
                 .single()
 
             if (data) {
-                // console.log(data);
                 setgame(data);
                 getCategory(data.cat_id);
+                getScreenshots(data.id);
             } else {
                 console.log(error);
                 navigate("/");
@@ -59,6 +58,35 @@ const ProductPage = () => {
         }
     }
 
+    const getScreenshots = async (gameId) => {
+        const { data, error } = await supabase
+            .storage
+            .from('gamespics')
+            .list(`public/${gameId}`, {
+                limit: 100,
+                sortBy: { column: 'name', order: 'asc' }
+            });
+
+        if (error) {
+            console.log(error);
+            setScreenshots([]);
+            return;
+        }
+
+        const imageFiles = (data || []).filter((file) => {
+            const name = file.name.toLowerCase();
+            return name !== 'cover.jpg' && /\.(jpg|jpeg|png|webp|gif)$/i.test(name);
+        });
+
+        const urls = imageFiles.map((file) => (
+            supabase.storage
+                .from('gamespics')
+                .getPublicUrl(`public/${gameId}/${file.name}`)
+                .data.publicUrl
+        ));
+
+        setScreenshots(urls);
+    }
 
     const addtocart = () => {
         var oldItems = JSON.parse(localStorage.getItem('cart')) || [];
@@ -112,19 +140,18 @@ const ProductPage = () => {
                             &#10094;
                         </button>
                         <div className="gameplay" ref={gameplayRef}>
-                            <img src={logo} alt="" />
-                            {
-                                num.map((_, i) => (
-                                    <img key={i} onClick={() => { viewimage(i) }} src={`https://kftaoqxgwyzsujayhbca.supabase.co/storage/v1/object/public/gamespics/public/${game.id}/${i}.jpg`} onError={(event) => event.currentTarget.remove()} alt={`${game.name} screenshot ${i + 1}`} />
-                                ))
-                            }
+                            {screenshots.length === 0 ? (
+                                <p className="gameplay-empty">No screenshots available</p>
+                            ) : screenshots.map((url, i) => (
+                                <img key={url} onClick={() => viewimage(i)} src={url} alt={`${game.name} screenshot ${i + 1}`} />
+                            ))}
                         </div>
                         <button className="gameplay-scroll gameplay-scroll-next" type="button" aria-label="Scroll screenshots right" onClick={() => scrollGameplay(1)}>
                             &#10095;
                         </button>
                     </div>
                 </div>
-                <ShotsViewer display={viewer} gamename={game.name} id={shot} close={closer} gameid={id} />
+                <ShotsViewer display={viewer} gamename={game.name} id={shot} close={closer} gameid={id} screenshots={screenshots} />
                 {(game.youtube_id !== null) && <YoutubeEmbed className="vdo" embedId={game.youtube_id} />}
 
                 <div className="req">

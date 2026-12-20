@@ -1,109 +1,71 @@
-import React, { useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
 import supabase from '../../config/supabaseclient';
-import Loader from '../Loader';
 
 const Uploader = () => {
-    const { id } = useParams();
-    const [name, setName] = useState("");
-    const [img, setImg] = useState(null);
-    const [screnshots, setScreenshots] = useState([]);
-    const [loader, setLoader] = useState(false);
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [name, setName] = useState('');
+  const [cover, setCover] = useState(null);
+  const [screenshots, setScreenshots] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [error, setError] = useState('');
 
-    const handleImg = (e) => {
-        setImg(e.target.files[0]);
+  useEffect(() => {
+    const getGame = async () => {
+      const { data } = await supabase.from('games').select('name').eq('id', id).single();
+      setName(data?.name || `Game #${id}`);
+      setLoading(false);
+    };
+    getGame();
+  }, [id]);
+
+  const uploadData = async (event) => {
+    event.preventDefault();
+    setError('');
+    if (!cover) {
+      setError('Choose a cover image before uploading.');
+      return;
     }
 
-    const handleShot = (e) => {
-        setScreenshots(e.target.files);
+    setUploading(true);
+    const coverPath = `public/${id}/cover.jpg`;
+    const { error: coverError } = await supabase.storage.from('gamespics').upload(coverPath, cover, { upsert: true, contentType: cover.type });
+    if (coverError) {
+      setUploading(false);
+      setError(coverError.message);
+      return;
     }
 
-    useEffect(() => {
-        setLoader(true);
-        const getGame = async () => {
-            const { data, error } = await supabase
-                .from("games")
-                .select()
-                .eq('id', id)
-                .single()
-
-            if (data) {
-                setName(data.name);
-                setLoader(false);
-            } else {
-                console.log(error);
-                // navigate("/");
-            }
-        }
-        getGame();
-    }, [id])
-
-
-    const uppd = () => {
-        for (let i = 0; i < screnshots.length; i++) {
-            uploadSceenshot(i);
-        }
+    const coverUrl = supabase.storage.from('gamespics').getPublicUrl(coverPath).data.publicUrl;
+    for (let index = 0; index < screenshots.length; index += 1) {
+      const file = screenshots[index];
+      const extension = file.name.includes('.') ? file.name.split('.').pop() : 'jpg';
+      const screenshotPath = `public/${id}/shot-${index}-${Date.now()}.${extension}`;
+      await supabase.storage.from('gamespics').upload(screenshotPath, file, { upsert: true, contentType: file.type });
     }
 
-    const uploadSceenshot = async (i) => {
-        console.log(screnshots[i])
-        const { data, error } = await supabase
-            .storage
-            .from('gamespics')
-            .upload("public/" + id + "/" + i + ".jpg", screnshots[i])
-        if (data) {
-            console.log(data);
-        } else {
-            console.log(error);
-        }
-
+    const { error: updateError } = await supabase.from('games').update({ imgurl: coverUrl }).eq('id', id);
+    setUploading(false);
+    if (updateError) {
+      setError(updateError.message);
+      return;
     }
+    navigate('/admin/gamelist');
+  };
 
-    const uploadData = async () => {
-        setLoader(true);
-        const { data, error } = await supabase
-            .storage
-            .from('gamespics')
-            .upload("public/" + id + "/cover.jpg", img)
-        if (data) {
-            // console.log(data.path);
-            let imgpath = "https://kftaoqxgwyzsujayhbca.supabase.co/storage/v1/object/public/gamespics/" + data.path;
-            updateCoverDetails(imgpath);
-            uppd();
-        } else {
-            console.log(error);
-        }
+  return (
+    <div className="admin-page">
+      <div className="admin-page-header"><div><h1>Upload media</h1><p>{loading ? 'Loading game…' : name}</p></div></div>
+      <form className="admin-form admin-panel" onSubmit={uploadData}>
+        {error && <div className="admin-alert admin-form-field full" role="alert">{error}</div>}
+        <div className="admin-form-field full"><label htmlFor="cover-file">Cover image</label><input id="cover-file" type="file" accept="image/*" onChange={(event) => setCover(event.target.files?.[0] || null)} /></div>
+        <div className="admin-form-field full"><label htmlFor="screenshots-file">Screenshots</label><input id="screenshots-file" type="file" accept="image/*" multiple onChange={(event) => setScreenshots(Array.from(event.target.files || []))} /></div>
+        <div className="admin-form-actions"><button className="admin-secondary-button" type="button" onClick={() => navigate('/admin/gamelist')}>Skip</button><button className="admin-primary-button" type="submit" disabled={uploading}>{uploading ? 'Uploading…' : 'Upload media'}</button></div>
+      </form>
+    </div>
+  );
+};
 
-    }
-
-    const updateCoverDetails = async (imgpath) => {
-        const { data, error } = await supabase
-            .from("games")
-            .update({ imgurl: imgpath })
-            .eq('id', id)
-
-        if (data) {
-            console.log(data);
-        } else {
-            console.log(error);
-        }
-        setLoader(false);
-    }
-
-
-
-    return (<>
-        <div className="addgame">
-            <h1>{name}</h1>
-            <h5>Game Cover</h5>
-            <input className='file' type="file" src="" alt="" onChange={handleImg} />
-            <h5>Screenshots</h5>
-            <input type="file" className='file' src='' alt='' multiple onChange={handleShot} />
-            <button onClick={uploadData}>Submit</button>
-            {(loader) && <div className="loader-m"><Loader /></div>}
-        </div>
-    </>
-    )
-}
-
-export default Uploader
+export default Uploader;

@@ -1,153 +1,95 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react';
 import supabase from '../../config/supabaseclient';
 import Loader from '../Loader';
-import Notification from '../Notification';
-import { Link, useNavigate } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import "./admin.css"
 
 const Addgame = () => {
-  const [name, setName] = useState("");
-  const [desc, setDesc] = useState("");
-  const [img, setImg] = useState(null);
-  const [price, setPrice] = useState("");
-  const [link, setlink] = useState("");
-  const [Quantity, setQuantity] = useState("");
-  const [category, setCategory] = useState(1);
-  const [catlist, setcatList] = useState([]);
-  const [screnshots, setScreenshots] = useState([]);
-  const [game, setGame] = useState([]);
+  const [name, setName] = useState('');
+  const [desc, setDesc] = useState('');
+  const [price, setPrice] = useState('');
+  const [link, setLink] = useState('');
+  const [category, setCategory] = useState('');
+  const [categories, setCategories] = useState([]);
   const [loader, setLoader] = useState(false);
-  const [notify, setnotify] = useState('');
-  const [id, setId] = useState(0);
+  const [error, setError] = useState('');
   const navigate = useNavigate();
 
   useEffect(() => {
+    const fetchCategories = async () => {
+      const { data } = await supabase.from('category').select('*').order('title');
+      setCategories(data || []);
+      if (data?.length) setCategory(String(data[0].id));
+    };
+    fetchCategories();
+  }, []);
 
-    const fetchCate = async () => {
-      const { data, error } = await supabase
-        .from("category")
-        .select()
+  const uploadDetails = async (event) => {
+    event.preventDefault();
+    setError('');
+    const numericPrice = Number(price);
 
-      if (error) {
-        console.log(error)
-      }
-      if (data) {
-        setcatList(data);
-        console.log(data);
-      }
+    if (!name.trim() || !desc.trim() || !category) {
+      setError('Name, description, and category are required.');
+      return;
     }
-    fetchCate();
-  }, [])
+    if (!Number.isFinite(numericPrice) || numericPrice < 0) {
+      setError('Enter a valid price.');
+      return;
+    }
 
-
-
-  // const handleImg = (e) => {
-  //   setImg(e.target.files[0]);
-  // }
-
-  // const handleShot = (e) => {
-  //   setScreenshots(e.target.files);
-  // }
-
-  const uploadDetails = async () => {
     setLoader(true);
-    console.log(category.type)
-
-    const { data, error } = await supabase
+    const { data, error: insertError } = await supabase
       .from('games')
-      .insert([{ name, desc, price, link, cat_id: category }])
-      .select()
+      .insert([{ name: name.trim(), desc: desc.trim(), price: numericPrice, link: link.trim(), cat_id: Number(category) }])
+      .select('id')
+      .single();
 
-    if (data) {
-      navigate("/admin/addgame/uploader/" + data[0].id);
-      setnotify("Game Details Uploaded ");
-
-    } else {
-      console.log(error);
-      alert("Error");
-      setLoader(false);
+    setLoader(false);
+    if (insertError || !data) {
+      setError(insertError?.message || 'Unable to create the game.');
+      return;
     }
-  }
-
-
-  // const uppd = () => {
-  //   for (let i = 0; i < screnshots.length; i++) {
-  //     uploadSceenshot(i);
-  //   }
-  // }
-
-  // const uploadSceenshot = async (i) => {
-  //   console.log(screnshots[i])
-  //   const { data, error } = await supabase
-  //     .storage
-  //     .from('gamespics')
-  //     .upload("public/" + game.id + "/" + i + ".jpg", screnshots[i])
-  //   if (data) {
-  //     console.log(data);
-  //   } else {
-  //     console.log(error);
-  //   }
-
-  // }
-
-  // const uploadData = async () => {
-  //   const { data, error } = await supabase
-  //     .storage
-  //     .from('gamespics')
-  //     .upload("public/" + game.id + "/cover.jpg", img)
-  //   if (data) {
-  //     // console.log(data.path);
-  //     let imgpath = "https://tfnokgublfaoehupzhtc.supabase.co/storage/v1/object/public/gamespics/" + data.path;
-  //     updateCoverDetails(imgpath);
-  //   } else {
-  //     console.log(error);
-  //   }
-
-  // }
-
-  // const updateCoverDetails = async (imgpath) => {
-  //   const { data, error } = await supabase
-  //     .from("games")
-  //     .update({ imgurl: imgpath })
-  //     .eq('id', game.id)
-
-  //   if (data) {
-  //     console.log(data);
-  //   } else {
-  //     console.log(error);
-  //   }
-  //   setLoader(false);
-  // }
-
-
+    navigate(`/admin/addgame/uploader/${data.id}`);
+  };
 
   return (
-    <div className='addgame'>
-      <Notification msg={notify} />
-      <h5>Name</h5>
-      <input type="text" placeholder='name' onChange={(e) => setName(e.target.value)} value={name} />
-      <h5>Description</h5>
-      <textarea name="" id="" cols="30" rows="10" onChange={(e) => setDesc(e.target.value)} value={desc}></textarea>
-      <h5>Price</h5>
-      <input type="number" onChange={(e) => setPrice(e.target.value)} value={price} />
-      <h5>link</h5>
-      <input type="text" onChange={(e) => setlink(e.target.value)} value={link} />
-      <h5>Category</h5>
-      <select name="Category" onChange={(e) => setCategory(e.target.value)}>
-        {
-          catlist.map((e) => {
-            return (<>
-              <option value={e.id}>{e.title}</option>
-            </>)
-          })
-        }
-      </select>
-      <br />
-      <button onClick={uploadDetails}>Next</button>
-      {(loader) && <div className="loader-m"><Loader /></div>}
+    <div className="admin-page">
+      <div className="admin-page-header">
+        <div><h1>Add game</h1><p>Create a listing, then upload cover and screenshots.</p></div>
+      </div>
+      <form className="admin-form admin-panel" onSubmit={uploadDetails}>
+        {error && <div className="admin-alert admin-form-field full" role="alert">{error}</div>}
+        <div className="admin-form-field full">
+          <label htmlFor="game-name">Game name</label>
+          <input id="game-name" type="text" placeholder="Enter game name" value={name} onChange={(event) => setName(event.target.value)} />
+        </div>
+        <div className="admin-form-field full">
+          <label htmlFor="game-description">Description</label>
+          <textarea id="game-description" placeholder="Describe the game" value={desc} onChange={(event) => setDesc(event.target.value)} />
+        </div>
+        <div className="admin-form-field">
+          <label htmlFor="game-price">Price (Rs.)</label>
+          <input id="game-price" type="number" min="0" step="0.01" placeholder="0" value={price} onChange={(event) => setPrice(event.target.value)} />
+        </div>
+        <div className="admin-form-field">
+          <label htmlFor="game-category">Category</label>
+          <select id="game-category" value={category} onChange={(event) => setCategory(event.target.value)}>
+            <option value="">Select category</option>
+            {categories.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}
+          </select>
+        </div>
+        <div className="admin-form-field full">
+          <label htmlFor="game-link">Download / purchase link</label>
+          <input id="game-link" type="text" placeholder="https://" value={link} onChange={(event) => setLink(event.target.value)} />
+        </div>
+        <div className="admin-form-actions">
+          <button className="admin-primary-button" type="submit" disabled={loader}>{loader ? 'Saving...' : 'Continue'}</button>
+        </div>
+        {loader && <div className="loader-m"><Loader /></div>}
+      </form>
     </div>
-  )
-}
+  );
+};
 
-export default Addgame
+export default Addgame;
