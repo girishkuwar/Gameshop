@@ -3,7 +3,7 @@
 
 [![React](https://img.shields.io/badge/React-%5E18.2.0-blue?logo=react)](https://reactjs.org/)
 [![Supabase](https://img.shields.io/badge/Supabase-Backend-green?logo=supabase)](https://supabase.com/)
-[![Deployment](https://img.shields.io/badge/Deployed-Vercel-black?logo=vercel)](https://vercel.com/)
+[![Netlify Status](https://api.netlify.com/api/v1/badges/96c56e1d-9d99-4842-9327-65965db053fa/deploy-status)](https://app.netlify.com/projects/gameshop-gk/deploys)
 [![Status](https://img.shields.io/badge/Status-In_Progress-orange)]()
 
 GameShop is a web-based platform for browsing and buying video games. Built with **React** and **Supabase**, it offers a seamless experience with user authentication, game listings, and admin controls.
